@@ -3,16 +3,17 @@
 import Link from "next/link";
 import { useEffect } from "react";
 import { ArrowLeft, Brain, Lightbulb, ListChecks, PencilLine, Printer, BookMarked, Sigma } from "lucide-react";
-import { FICHES } from "@/data/fiches";
+import { getFiche } from "@/data/fiches";
+import { GradePicker } from "./GradePicker";
 import { SUBJECT_MAP } from "@/data/subjects";
 import type { SubjectId } from "@/lib/types";
 import { useApp } from "@/lib/store";
 
 /** Affiche la fiche de révision complète d'une matière. */
 export function FicheView({ subjectId }: { subjectId: SubjectId }) {
-  const fiche = FICHES[subjectId];
+  const { markFicheRead, grade } = useApp();
+  const fiche = getFiche(subjectId, grade);
   const subject = SUBJECT_MAP[subjectId];
-  const { markFicheRead } = useApp();
 
   // La fiche est marquée comme lue après 5 secondes de consultation.
   useEffect(() => {
@@ -23,16 +24,21 @@ export function FicheView({ subjectId }: { subjectId: SubjectId }) {
 
   return (
     <article className="space-y-6">
-      <Link href="/fiches" className="no-print inline-flex items-center gap-1 text-sm font-semibold text-brand-600">
-        <ArrowLeft size={16} /> Toutes les fiches
-      </Link>
+      <div className="no-print flex flex-wrap items-center justify-between gap-3">
+        <Link href="/fiches" className="inline-flex items-center gap-1 text-sm font-semibold text-brand-600">
+          <ArrowLeft size={16} /> Toutes les fiches
+        </Link>
+        <GradePicker />
+      </div>
 
       <header
         className="relative overflow-hidden rounded-3xl p-6 text-white shadow-lg animate-fade-up sm:p-8"
         style={{ background: `linear-gradient(135deg, ${subject.color}, #1e3a8a)` }}
       >
         <p className="text-5xl">{subject.emoji}</p>
-        <h1 className="mt-2 text-3xl font-extrabold">{subject.name}</h1>
+        <h1 className="mt-2 text-3xl font-extrabold">
+          {subject.name} <span className="rounded-lg bg-white/20 px-2 py-0.5 text-xl align-middle">{grade}</span>
+        </h1>
         <p className="mt-2 max-w-2xl text-white/90">{fiche.intro}</p>
         <div className="no-print mt-5 flex flex-wrap gap-2">
           <Link href={`/exercices/${subject.id}`} className="btn bg-white text-slate-800 hover:bg-white/90">

@@ -1,4 +1,7 @@
-import type { Fiche, SubjectId } from "@/lib/types";
+import type { Fiche, Grade, MindNode, SubjectId } from "@/lib/types";
+import { FICHES_6E } from "./levels/g6";
+import { FICHES_5E } from "./levels/g5";
+import { FICHES_4E } from "./levels/g4";
 
 /**
  * Fiches de révision : cours synthétique, définitions, repères (dates ou formules),
@@ -227,6 +230,21 @@ export const FICHES: Record<SubjectId, Fiche> = {
       { term: "Décolonisation", meaning: "Processus par lequel les colonies obtiennent leur indépendance." },
       { term: "Métropolisation", meaning: "Concentration des populations, activités et pouvoirs dans les grandes villes." },
       { term: "Aire urbaine", meaning: "Ensemble formé par une ville-centre, sa banlieue et sa couronne périurbaine." },
+      { term: "Périurbanisation", meaning: "Extension des espaces urbanisés autour des villes, dans les anciennes campagnes (maisons individuelles, zones commerciales)." },
+      { term: "Étalement urbain", meaning: "Progression des surfaces urbanisées au détriment des espaces agricoles et naturels." },
+      { term: "Migrations pendulaires", meaning: "Déplacements quotidiens entre le domicile et le lieu de travail ou d'études." },
+      { term: "Gentrification", meaning: "Arrivée de populations aisées dans un quartier populaire rénové, qui en chasse peu à peu les habitants modestes." },
+      { term: "Espace productif", meaning: "Espace aménagé et exploité pour produire des richesses (agricole, industriel, touristique, tertiaire)." },
+      { term: "Technopôle", meaning: "Pôle qui réunit entreprises de haute technologie, universités et centres de recherche (ex. : Sophia-Antipolis)." },
+      { term: "Littoralisation", meaning: "Concentration des hommes et des activités sur les littoraux." },
+      { term: "Espace de faible densité", meaning: "Espace peu peuplé (moins de 30 hab./km² environ) : espaces ruraux isolés, montagnes." },
+      { term: "Aménagement du territoire", meaning: "Politiques publiques qui organisent et équipent le territoire pour réduire les inégalités entre régions." },
+      { term: "DROM", meaning: "Départements et régions d'outre-mer : Guadeloupe, Martinique, Guyane, La Réunion, Mayotte." },
+      { term: "Région ultrapériphérique (RUP)", meaning: "Territoire de l'UE très éloigné du continent européen (les DROM en font partie)." },
+      { term: "Mondialisation", meaning: "Mise en relation des différentes parties du monde par les échanges de marchandises, de capitaux, d'informations et de personnes." },
+      { term: "Endiguement", meaning: "Politique américaine (1947) visant à empêcher l'extension du communisme dans le monde." },
+      { term: "Collaboration", meaning: "Politique de coopération du régime de Vichy avec l'Allemagne nazie (1940-1944)." },
+      { term: "Résistance", meaning: "Ensemble des actions menées contre l'occupant allemand et le régime de Vichy." },
     ],
     keyItemsTitle: "Dates à retenir",
     keyItems: [
@@ -558,3 +576,28 @@ export const FICHES: Record<SubjectId, Fiche> = {
     ],
   },
 };
+
+/** Fiches par niveau de classe. */
+export const FICHES_BY_GRADE: Record<Grade, Record<SubjectId, Fiche>> = {
+  "6e": FICHES_6E,
+  "5e": FICHES_5E,
+  "4e": FICHES_4E,
+  "3e": FICHES,
+};
+
+export function getFiche(subject: SubjectId, grade: Grade): Fiche {
+  return FICHES_BY_GRADE[grade][subject];
+}
+
+/** Construit une carte mentale à partir d'une fiche (utilisé pour les niveaux 6e à 4e). */
+export function mindMapFromFiche(fiche: Fiche, rootLabel: string): MindNode {
+  const cut = (s: string) => (s.length > 34 ? s.slice(0, 32) + "…" : s);
+  return {
+    label: rootLabel,
+    children: [
+      ...fiche.cours.map((c) => ({ label: cut(c.title), children: c.points.slice(0, 3).map((p) => ({ label: cut(p.split(/[:.;(]/)[0]) })) })),
+      { label: "Définitions", children: fiche.definitions.slice(0, 5).map((d) => ({ label: cut(d.term) })) },
+      { label: fiche.keyItemsTitle, children: fiche.keyItems.slice(0, 4).map((k) => ({ label: cut(k.label) })) },
+    ],
+  };
+}

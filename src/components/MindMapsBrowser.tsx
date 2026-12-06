@@ -3,7 +3,9 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { Brain } from "lucide-react";
 import { SUBJECTS, getSubject } from "@/data/subjects";
-import { MINDMAPS } from "@/data/mindmaps";
+import { getMindMap } from "@/data/mindmaps";
+import { useApp } from "@/lib/store";
+import { GradePicker } from "./GradePicker";
 import { PageHeader } from "./ui";
 import { MindMap } from "./MindMap";
 
@@ -11,11 +13,14 @@ import { MindMap } from "./MindMap";
 export function MindMapsBrowser() {
   const params = useSearchParams();
   const router = useRouter();
+  const { grade } = useApp();
   const subject = getSubject(params.get("matiere") ?? "") ?? SUBJECTS[0];
 
   return (
     <>
-      <PageHeader icon={Brain} title="Cartes mentales" subtitle="Visualise un chapitre en un coup d'œil. Zoome, déplace et télécharge en PDF." />
+      <PageHeader icon={Brain} title="Cartes mentales" subtitle={`Programme de ${grade}. Zoome, déplace et télécharge en PDF.`}>
+        <GradePicker />
+      </PageHeader>
       <div className="no-print mb-4 flex gap-2 overflow-x-auto pb-2">
         {SUBJECTS.map((s) => {
           const active = s.id === subject.id;
@@ -31,7 +36,7 @@ export function MindMapsBrowser() {
           );
         })}
       </div>
-      <MindMap key={subject.id} data={MINDMAPS[subject.id]} color={subject.color} title={subject.name} />
+      <MindMap key={subject.id + grade} data={getMindMap(subject.id, grade)} color={subject.color} title={`${subject.name} ${grade}`} />
     </>
   );
 }

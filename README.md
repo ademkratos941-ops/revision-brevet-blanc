@@ -1,7 +1,7 @@
 # 🎓 Révision Brevet Blanc
 
-Application web moderne pour aider les élèves de 3e à préparer le brevet blanc : fiches de révision, cartes mentales,
-exercices corrigés, évaluations notées, calculateur de moyenne, tableau de bord et badges.
+Application web moderne pour aider les collégiens, **de la 6e à la 3e**, à réviser et à préparer le brevet : fiches, cartes mentales,
+cartes flash, exercices corrigés, évaluations notées, Prof IA, calculateur de moyenne, tableau de bord, badges et 10 rangs.
 
 **Installable gratuitement** sur iPhone, iPad, Android et ordinateur (application web progressive, sans App Store ni Play Store).
 
@@ -13,9 +13,15 @@ exercices corrigés, évaluations notées, calculateur de moyenne, tableau de bo
 | --- | --- |
 | 📚 Fiches | 7 matières (Français, Maths, Histoire-Géo, EMC, SVT, Physique-Chimie, Technologie) : cours synthétique, définitions, dates/formules, méthodes, astuces, impression |
 | 🧠 Cartes mentales | Interactives, couleur par matière, zoom (boutons + molette), déplacement, branches repliables, **export PDF** |
-| 📝 Exercices | ~45 exercices classés par matière et chapitre : QCM, textes à trous, vrai/faux, rédaction, calcul |
-| ✅ Corrections | Correction détaillée, explication des erreurs, conseil de progression, réponse modèle (rédaction) |
-| 🎯 Évaluations | 2 brevets blancs complets, 1 mini-test par chapitre, notation automatique, note /20, 4 niveaux (Insuffisant, Fragile, Satisfaisant, Très bonne maîtrise) |
+| 🎒 Niveaux | 6e, 5e, 4e et 3e : fiches, cartes mentales, exercices et évaluations adaptés à chaque classe |
+| 📝 Exercices | 166 exercices classés par niveau, matière et chapitre : QCM, textes à trous, vrai/faux, rédaction, calcul (dont des sujets de type brevet : textes, dictée, réécriture, développements construits, Scratch…) |
+| ✅ Corrections | Correction détaillée, explication des erreurs, conseil de progression, réponse modèle ; les **rédactions sont corrigées comme par un professeur** (note, appréciation, points forts, à améliorer, orthographe) |
+| 🎯 Évaluations | 4 brevets blancs complets, un contrôle bilan par niveau, 1 mini-test par chapitre, note /20, 4 niveaux (Insuffisant, Fragile, Satisfaisant, Très bonne maîtrise) |
+| 🤖 Prof IA | Répond aux questions sur tous les cours, explique les corrections, invente de nouvelles questions |
+| 🃏 Cartes flash | Cartes à retourner et à glisser (je sais / à revoir) à partir des définitions et repères |
+| 🧰 Outils | Bouton **Brouillon** (texte + dessin au doigt) partout, bouton **Calculatrice** scientifique en maths, physique et évaluations |
+| 🏅 Rangs | 10 rangs gagnés avec l'XP : Bronze, Argent, Or, Diamant, Rubis, Saphir, Émeraude, Maître, Grand Maître, Champion (célébration à chaque passage) |
+| ✨ Animations | Confettis, vibrations sur téléphone, sons, transitions de pages |
 | 📊 Calculateur | Notes de Français, Maths, Histoire-Géo, Sciences (+ EMC, oral, contrôle continu en option) → moyenne, total des points, note finale estimée, % de réussite, mention, graphique |
 | 🏆 Tableau de bord | Progression, exercices réalisés, scores par matière, historique, 11 badges, série de jours |
 | 👤 Comptes | Inscription, connexion, profil (avatar, classe), sauvegarde des progrès |
@@ -47,6 +53,17 @@ Compte gratuit, aucune carte bancaire nécessaire. Compter environ 15 minutes.
 L'application fonctionne immédiatement en **mode local** (comptes et progression enregistrés dans le navigateur de chaque appareil).
 Pour synchroniser les comptes entre appareils et avoir un vrai classement, ajoutez Supabase (étape facultative ci-dessous).
 
+### Mettre à jour le site après une nouvelle version
+
+GitHub accepte au maximum **100 fichiers par envoi** : on envoie donc en deux fois.
+
+1. Décompresser le nouveau zip.
+2. Sur la page du dépôt GitHub : **Add file → Upload files**, glisser **le dossier `src` en entier** (79 fichiers) → **Commit changes**.
+3. Recommencer **Add file → Upload files** avec les fichiers **`README.md`** et **`.env.example`** → **Commit changes**.
+4. Vercel remet le site à jour tout seul en 1 à 2 minutes.
+
+Les fichiers déjà présents sont remplacés, les nouveaux sont ajoutés : rien à supprimer.
+
 ### (Facultatif) Base de données Supabase — gratuite
 
 1. Créer un projet sur <https://supabase.com> (offre gratuite).
@@ -60,11 +77,19 @@ Pour synchroniser les comptes entre appareils et avoir un vrai classement, ajout
 > Dans Supabase → Authentication → URL Configuration, mettez l'adresse Vercel comme « Site URL » pour que le lien de confirmation
 > d'e-mail renvoie vers l'application.
 
-### (Facultatif) Assistant IA
+### (Facultatif mais conseillé) Activer l'IA gratuite — Google Gemini
 
-Sans clé, l'assistant affiche une explication construite à partir de la correction. Pour des explications personnalisées et
-pouvoir poser des questions, ajoutez dans Vercel la variable `ANTHROPIC_API_KEY` (clé créée sur <https://console.anthropic.com>, service payant à l'usage)
-puis redéployez. La clé reste côté serveur et n'est jamais envoyée au navigateur.
+Sans clé, tout fonctionne quand même : le Prof IA répond à partir des fiches et les rédactions ont une correction automatique.
+Avec la clé gratuite, l'IA explique vraiment, corrige les rédactions comme un professeur et invente des questions.
+
+1. Aller sur <https://aistudio.google.com/apikey> et se connecter avec un compte Google (gratuit, sans carte bancaire).
+2. Cliquer sur **« Create API key »** (Créer une clé API), puis **copier** la clé (elle commence par `AIza…`).
+3. Sur <https://vercel.com> : ouvrir le projet → **Settings** → **Environment Variables**.
+4. **Key** : `GEMINI_API_KEY` · **Value** : coller la clé → **Save**.
+5. Onglet **Deployments** → menu **⋯** du dernier déploiement → **Redeploy**.
+
+La clé reste côté serveur et n'est jamais envoyée au navigateur. Ne la partagez avec personne.
+(Alternative payante : `ANTHROPIC_API_KEY`, clé Claude créée sur <https://console.anthropic.com>.)
 
 ---
 
@@ -114,16 +139,19 @@ npm run build && npm start   # version de production
 │   │   ├── classement/              Classement des élèves
 │   │   ├── connexion/ inscription/ profil/   Comptes utilisateurs
 │   │   ├── installer/ hors-ligne/   Installation de l'appli et page hors connexion
-│   │   ├── api/assistant/           Assistant IA (côté serveur)
+│   │   ├── assistant/ flashcards/   Prof IA et cartes flash
+│   │   ├── api/                     IA côté serveur : assistant, chat, corriger, generer-questions
 │   │   └── manifest.ts              Manifeste de l'application installable
 │   ├── components/            Composants réutilisables (ExerciseInput, CorrectionPanel, MindMap, Timer, ExamRunner…)
+│   ├── components/tools/      Brouillon, calculatrice, Prof IA (boutons flottants)
 │   ├── data/                  Contenus : matières, fiches, cartes mentales, exercices, évaluations
+│   │   └── levels/                  Contenus de 6e, 5e et 4e
 │   └── lib/                   Types, notation, correction automatique, badges, état global, Supabase
 ```
 
 ### Ajouter du contenu
 
-- **Un exercice** : ajouter un objet dans `src/data/exercises.ts` (le mini-test du chapitre se met à jour tout seul).
+- **Un exercice** : ajouter un objet dans `src/data/exercises.ts` (3e) ou `src/data/levels/g6.ts`, `g5.ts`, `g4.ts` (le mini-test du chapitre se met à jour tout seul).
 - **Une fiche** : modifier `src/data/fiches.ts`.
 - **Une carte mentale** : modifier `src/data/mindmaps.ts`.
 - **Un brevet blanc** : ajouter une entrée dans `BREVETS_BLANCS` (`src/data/evaluations.ts`) avec la liste des identifiants d'exercices.
@@ -132,4 +160,4 @@ npm run build && npm start   # version de production
 
 ## 🛠️ Technologies
 
-Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Recharts · Supabase (Auth + Postgres) · jsPDF · Lucide · API Claude (facultatif)
+Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Recharts · Supabase (Auth + Postgres) · jsPDF · Lucide · Google Gemini ou Claude (facultatif)

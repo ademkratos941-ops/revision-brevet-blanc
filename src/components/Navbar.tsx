@@ -17,8 +17,12 @@ import {
   Wand2,
   X,
   Download,
+  Layers,
+  Bot,
 } from "lucide-react";
 import { ThemeToggle } from "./ThemeToggle";
+import { GradePicker } from "./GradePicker";
+import { rankFor } from "@/lib/ranks";
 import { useApp } from "@/lib/store";
 
 export const NAV_ITEMS = [
@@ -32,6 +36,8 @@ export const NAV_ITEMS = [
 
 const MORE_ITEMS = [
   { href: "/revision-du-jour", label: "Révision du jour", icon: Sparkles },
+  { href: "/flashcards", label: "Cartes-flash", icon: Layers },
+  { href: "/assistant", label: "Assistant IA", icon: Bot },
   { href: "/generateur", label: "Générateur de sujets", icon: Wand2 },
   { href: "/classement", label: "Classement", icon: Trophy },
   { href: "/installer", label: "Installer l'appli", icon: Download },
@@ -39,7 +45,8 @@ const MORE_ITEMS = [
 
 export function Navbar() {
   const pathname = usePathname();
-  const { user } = useApp();
+  const { user, progress } = useApp();
+  const { rank } = rankFor(progress.xp);
   const [open, setOpen] = useState(false);
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/");
@@ -74,10 +81,16 @@ export function Navbar() {
         </div>
 
         <div className="ml-auto flex items-center gap-2">
+          <span className="hidden sm:block xl:hidden 2xl:block">
+            <GradePicker compact />
+          </span>
           <ThemeToggle />
           {user ? (
             <Link href="/profil" className="flex items-center gap-2 rounded-xl px-2 py-1.5 hover:bg-slate-100 dark:hover:bg-slate-800">
-              <span className="grid h-8 w-8 place-items-center rounded-full bg-accent-500/15 text-lg">{user.avatar}</span>
+              <span className="relative grid h-8 w-8 place-items-center rounded-full bg-accent-500/15 text-lg">
+                {user.avatar}
+                <span className="absolute -bottom-1 -right-1 text-xs" title={`Rang ${rank.name}`}>{rank.emoji}</span>
+              </span>
               <span className="hidden text-sm font-semibold md:block xl:hidden 2xl:block">{user.displayName}</span>
             </Link>
           ) : (
@@ -98,6 +111,10 @@ export function Navbar() {
       {/* Menu déroulant (toutes tailles d'écran) */}
       {open && (
         <div className="border-t border-slate-200 bg-white px-4 py-3 shadow-lg animate-fade-up dark:border-slate-800 dark:bg-slate-950">
+          <div className="mx-auto mb-3 flex max-w-6xl items-center gap-3 sm:hidden">
+            <span className="text-sm font-bold">Ma classe :</span>
+            <GradePicker />
+          </div>
           <div className="mx-auto grid max-w-6xl grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
             {[...NAV_ITEMS, ...MORE_ITEMS].map(({ href, label, icon: Icon }) => (
               <Link

@@ -6,7 +6,8 @@ import { useEffect, useState } from "react";
 import { LogOut, Save, Trash2, User } from "lucide-react";
 import { useApp } from "@/lib/store";
 import { computeBadges } from "@/lib/badges";
-import { PageHeader } from "@/components/ui";
+import { PageHeader, RankBadge, RankCard } from "@/components/ui";
+import { GradePicker } from "@/components/GradePicker";
 
 const AVATARS = ["🦊", "🐼", "🦁", "🐯", "🐸", "🦉", "🐬", "🚀", "⭐", "🎧", "⚽", "🎨", "🎮", "📚", "🎓"];
 
@@ -32,7 +33,9 @@ export default function ProfilPage() {
         <div className="flex items-center gap-4">
           <span className="grid h-20 w-20 place-items-center rounded-full bg-accent-500/15 text-5xl">{form.avatar}</span>
           <div>
-            <p className="text-xl font-extrabold">{form.displayName}</p>
+            <p className="flex flex-wrap items-center gap-2 text-xl font-extrabold">
+              {form.displayName} <RankBadge xp={progress.xp} />
+            </p>
             <p className="text-slate-500">
               {progress.xp} XP · {badges.length} badge(s) · membre depuis {new Date(user.createdAt).toLocaleDateString("fr-FR")}
             </p>
@@ -86,6 +89,18 @@ export default function ProfilPage() {
             Ma progression
           </Link>
         </div>
+      </div>
+
+      <div className="mt-5">
+        <RankCard xp={progress.xp} />
+      </div>
+
+      <div className="card mt-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="font-bold">Mon niveau</h2>
+          <p className="text-sm text-slate-500">Les contenus s&apos;adaptent à ta classe.</p>
+        </div>
+        <GradePicker />
       </div>
 
       <div className="card mt-5 space-y-3">

@@ -10,7 +10,7 @@ import { useEffect, useState } from "react";
 import { Crown, Trophy } from "lucide-react";
 import { useApp } from "@/lib/store";
 import { getSupabase } from "@/lib/supabase";
-import { PageHeader } from "@/components/ui";
+import { PageHeader, RankBadge } from "@/components/ui";
 
 interface Row {
   id: string;
@@ -115,7 +115,9 @@ export default function ClassementPage() {
             <span className="text-2xl">{r.avatar}</span>
             <span className="min-w-0 flex-1 truncate">
               {r.name} {r.me && <span className="chip bg-accent-500 text-white">Toi</span>}
-              <span className="block text-xs font-normal text-slate-500">{r.classe}</span>
+              <span className="mt-0.5 flex items-center gap-2 text-xs font-normal text-slate-500">
+                {r.classe} <RankBadge xp={r.xp} />
+              </span>
             </span>
             <span className="font-extrabold text-brand-700 dark:text-brand-100">{r.xp} XP</span>
           </div>

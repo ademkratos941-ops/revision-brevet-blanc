@@ -2,14 +2,16 @@
 
 import Link from "next/link";
 import { ClipboardCheck, Clock, FileText, Wand2 } from "lucide-react";
-import { BREVETS_BLANCS, MINI_TESTS } from "@/data/evaluations";
+import { BILANS, BREVETS_BLANCS, MINI_TESTS } from "@/data/evaluations";
+import { GradePicker } from "@/components/GradePicker";
 import { SUBJECTS } from "@/data/subjects";
 import { LEVELS } from "@/lib/scoring";
 import { useApp } from "@/lib/store";
 import { LevelBadge, PageHeader } from "@/components/ui";
 
 export default function EvaluationsPage() {
-  const { progress } = useApp();
+  const { progress, grade } = useApp();
+  const bigOnes = grade === "3e" ? BREVETS_BLANCS : BILANS.filter((b) => b.grade === grade);
   const best = (id: string) => {
     const list = progress.attempts.filter((a) => a.refId === id);
     return list.length ? Math.max(...list.map((a) => a.on20)) : null;
@@ -17,7 +19,8 @@ export default function EvaluationsPage() {
 
   return (
     <>
-      <PageHeader icon={ClipboardCheck} title="Évaluations notées" subtitle="Brevets blancs complets et mini-tests par chapitre, notés automatiquement.">
+      <PageHeader icon={ClipboardCheck} title="Évaluations notées" subtitle={grade === "3e" ? "Brevets blancs complets et mini-tests par chapitre, notés automatiquement." : `Contrôle bilan et mini-tests de ${grade}, notés automatiquement.`}>
+        <GradePicker />
         <Link href="/generateur" className="btn-accent">
           <Wand2 size={16} /> Générer un sujet
         </Link>
@@ -35,9 +38,9 @@ export default function EvaluationsPage() {
         </div>
       </div>
 
-      <h2 className="mb-3 text-xl font-extrabold">🎓 Brevets blancs complets</h2>
+      <h2 className="mb-3 text-xl font-extrabold">{grade === "3e" ? "🎓 Brevets blancs complets" : `📋 Contrôle bilan de ${grade}`}</h2>
       <div className="mb-8 grid gap-4 md:grid-cols-2">
-        {BREVETS_BLANCS.map((e) => {
+        {bigOnes.map((e) => {
           const b = best(e.id);
           return (
             <Link key={e.id} href={`/evaluations/${e.id}`} className="card card-hover relative overflow-hidden">
@@ -66,7 +69,7 @@ export default function EvaluationsPage() {
               {s.emoji} {s.name}
             </h3>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {MINI_TESTS.filter((m) => m.subject === s.id).map((m) => {
+              {MINI_TESTS.filter((m) => m.subject === s.id && m.grade === grade).map((m) => {
                 const b = best(m.id);
                 return (
                   <Link key={m.id} href={`/evaluations/${m.id}`} className="card card-hover !p-4">

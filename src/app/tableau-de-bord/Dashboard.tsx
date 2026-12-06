@@ -21,20 +21,23 @@ import {
 } from "recharts";
 import { useApp } from "@/lib/store";
 import { SUBJECTS, SUBJECT_MAP } from "@/data/subjects";
-import { EXERCISES } from "@/data/exercises";
+import { exercisesByGrade } from "@/data/exercises";
+import { RankCard } from "@/components/ui";
+import { GradePicker } from "@/components/GradePicker";
 import { computeBadges, streak } from "@/lib/badges";
 import { EmptyState, LevelBadge, PageHeader, ProgressBar, StatCard } from "@/components/ui";
 
 const fmt = (n: number) => String(Math.round(n * 10) / 10).replace(".", ",");
-const KIND_LABEL = { "brevet-blanc": "Brevet blanc", "mini-test": "Mini-test", genere: "Sujet généré", exercice: "Exercice" } as const;
+const KIND_LABEL = { "brevet-blanc": "Brevet blanc", "mini-test": "Mini-test", genere: "Sujet généré", bilan: "Contrôle bilan", exercice: "Exercice" } as const;
 
 export function Dashboard() {
-  const { progress, user, ready } = useApp();
+  const { progress, user, ready, grade } = useApp();
   if (!ready) return <p className="text-slate-500">Chargement…</p>;
+  const EXERCISES = exercisesByGrade(grade);
 
   const attempts = progress.attempts;
   const evals = attempts.filter((a) => a.kind !== "exercice");
-  const done = progress.doneExercises.length;
+  const done = EXERCISES.filter((e) => progress.doneExercises.includes(e.id)).length;
   const globalPct = Math.round((done / EXERCISES.length) * 100);
   const avg = attempts.length ? attempts.reduce((s, a) => s + a.on20, 0) / attempts.length : 0;
   const badges = computeBadges(progress);
@@ -70,15 +73,22 @@ export function Dashboard() {
         title={user ? `Tableau de bord de ${user.displayName}` : "Ton tableau de bord"}
         subtitle={user ? "Ta progression est sauvegardée sur ton compte." : "Mode invité : crée un compte pour sauvegarder tes progrès sur tous tes appareils."}
       >
-        {!user && (
-          <Link href="/inscription" className="btn-accent">
-            Créer mon compte
-          </Link>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          <GradePicker />
+          {!user && (
+            <Link href="/inscription" className="btn-accent">
+              Créer mon compte
+            </Link>
+          )}
+        </div>
       </PageHeader>
 
+      <div className="mb-4">
+        <RankCard xp={progress.xp} />
+      </div>
+
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard icon={TrendingUp} label="Progression générale" value={`${globalPct} %`} hint={`${done}/${EXERCISES.length} exercices réussis`} />
+        <StatCard icon={TrendingUp} label={`Progression en ${grade}`} value={`${globalPct} %`} hint={`${done}/${EXERCISES.length} exercices réussis`} />
         <StatCard icon={CheckCircle2} label="Exercices réalisés" value={attempts.filter((a) => a.kind === "exercice").length} hint={`${evals.length} évaluation(s) passée(s)`} color="#16a34a" />
         <StatCard icon={Activity} label="Score moyen" value={attempts.length ? `${fmt(avg)}/20` : "—"} color="#f97316" />
         <StatCard icon={Flame} label="Série de révision" value={`${streak(progress.activeDays)} j`} hint={`${progress.xp} XP au total`} color="#dc2626" />
@@ -86,7 +96,7 @@ export function Dashboard() {
 
       <div className="mt-4 card">
         <div className="mb-1 flex justify-between text-sm font-semibold">
-          <span>Progression générale</span>
+          <span>Progression générale ({grade})</span>
           <span>{globalPct} %</span>
         </div>
         <ProgressBar value={globalPct} color="linear-gradient(90deg,#2563eb,#f97316)" />
@@ -153,7 +163,7 @@ export function Dashboard() {
                   {s.count > 0 && <LevelBadge pct={s.moyenne * 5} />}
                 </span>
               </div>
-              <ProgressBar value={(s.exDone / s.exTotal) * 100} color={s.color} />
+              <ProgressBar value={s.exTotal ? (s.exDone / s.exTotal) * 100 : 0} color={s.color} />
             </Link>
           ))}
         </div>

@@ -13,7 +13,8 @@
  * et reprise automatiquement lors de l'inscription.
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import type { Attempt, Progress, SubjectId, UserProfile } from "./types";
+import type { Attempt, Grade, Progress, SubjectId, UserProfile } from "./types";
+import { GRADES } from "./types";
 import { getSupabase, isSupabaseConfigured } from "./supabase";
 import { dayKey, xpFor } from "./badges";
 
@@ -42,6 +43,9 @@ interface AppState {
   user: UserProfile | null;
   progress: Progress;
   mode: "supabase" | "local";
+  /** Niveau de classe choisi (6e, 5e, 4e, 3e). */
+  grade: Grade;
+  setGrade(g: Grade): void;
   signUp(email: string, password: string, displayName: string, classe: string): Promise<string | null>;
   signIn(email: string, password: string): Promise<string | null>;
   signOut(): Promise<void>;
@@ -111,6 +115,20 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [progress, setProgress] = useState<Progress>(EMPTY_PROGRESS);
   const mode = isSupabaseConfigured ? "supabase" : "local";
+  const [grade, setGradeState] = useState<Grade>("3e");
+
+  // Niveau : préférence mémorisée, sinon déduite de la classe du profil.
+  useEffect(() => {
+    const saved = readJSON<Grade | null>("rbb:grade", null);
+    const fromProfile = user?.classe?.slice(0, 2) as Grade | undefined;
+    if (saved && GRADES.includes(saved)) setGradeState(saved);
+    else if (fromProfile && GRADES.includes(fromProfile)) setGradeState(fromProfile);
+  }, [user?.classe]);
+
+  const setGrade = (g: Grade) => {
+    setGradeState(g);
+    writeJSON("rbb:grade", g);
+  };
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const loadedFor = useRef<string | null>(null);
 
@@ -188,6 +206,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     email = email.trim().toLowerCase();
     if (password.length < 6) return "Le mot de passe doit contenir au moins 6 caractères.";
     const avatar = AVATARS[Math.floor(Math.random() * AVATARS.length)];
+    if (GRADES.includes(classe as Grade)) setGrade(classe as Grade);
     const sb = getSupabase();
     if (sb) {
       const { data, error } = await sb.auth.signUp({
@@ -309,6 +328,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       user,
       progress,
       mode,
+      grade,
+      setGrade,
       signUp,
       signIn,
       signOut,
@@ -320,7 +341,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       resetProgress,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [ready, user, progress, mode],
+    [ready, user, progress, mode, grade],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

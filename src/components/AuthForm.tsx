@@ -55,7 +55,7 @@ export function AuthForm({ mode }: { mode: "signin" | "signup" }) {
               <div>
                 <label className="label" htmlFor="classe">Classe</label>
                 <select id="classe" className="input" value={classe} onChange={(e) => setClasse(e.target.value)}>
-                  {["3e", "3e A", "3e B", "3e C", "3e D", "3e E", "4e"].map((c) => (
+                  {["6e", "5e", "4e", "3e"].map((c) => (
                     <option key={c}>{c}</option>
                   ))}
                 </select>

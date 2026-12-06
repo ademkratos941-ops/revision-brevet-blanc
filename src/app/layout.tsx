@@ -5,6 +5,9 @@ import { AppProvider } from "@/lib/store";
 import { Navbar } from "@/components/Navbar";
 import { MobileTabBar } from "@/components/MobileTabBar";
 import { PwaRegister } from "@/components/PwaRegister";
+import { FloatingTools } from "@/components/tools/FloatingTools";
+import { RankUpWatcher } from "@/components/RankUpWatcher";
+import { PageTransition } from "@/components/PageTransition";
 
 const nunito = Nunito({ subsets: ["latin"], variable: "--font-nunito", display: "swap" });
 
@@ -45,12 +48,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-screen font-sans">
         <AppProvider>
           <Navbar />
-          <main className="mx-auto w-full max-w-6xl px-4 pb-28 pt-6 sm:px-6 xl:pb-12">{children}</main>
+          <main className="mx-auto w-full max-w-6xl px-4 pb-28 pt-6 sm:px-6 xl:pb-12">
+            <PageTransition>{children}</PageTransition>
+          </main>
           <footer className="mx-auto hidden max-w-6xl px-6 pb-8 text-center text-xs text-slate-500 xl:block">
-            Révision Brevet Blanc · Contenus d&apos;entraînement conformes au programme de 3e · Calcul du DNB selon les règles
+            Révision Brevet Blanc · Contenus d&apos;entraînement conformes aux programmes du collège (6e → 3e) · Calcul du DNB selon les règles
             en vigueur depuis la session 2026
           </footer>
           <MobileTabBar />
+          <FloatingTools />
+          <RankUpWatcher />
           <PwaRegister />
         </AppProvider>
       </body>

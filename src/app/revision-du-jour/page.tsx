@@ -8,7 +8,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { BookOpen, PartyPopper, Sparkles } from "lucide-react";
 import { useApp } from "@/lib/store";
-import { EXERCISES } from "@/data/exercises";
+import { exercisesByGrade } from "@/data/exercises";
 import { SUBJECTS, SUBJECT_MAP } from "@/data/subjects";
 import { dayKey } from "@/lib/badges";
 import type { Exercise, ExerciseResult } from "@/lib/types";
@@ -22,7 +22,7 @@ function hash(s: string) {
 }
 
 export default function RevisionDuJourPage() {
-  const { progress, user, ready, markDailyDone } = useApp();
+  const { progress, user, ready, markDailyDone, grade } = useApp();
   const today = dayKey();
   const [results, setResults] = useState<Record<string, ExerciseResult>>({});
 
@@ -40,7 +40,7 @@ export default function RevisionDuJourPage() {
       const noise = (hash(e.id + seed) % 100) / 25;
       return notDone + (SUBJECTS.length - subjRank) + noise;
     };
-    const sorted = [...EXERCISES].filter((e) => e.type !== "redaction").sort((a, b) => score(b) - score(a));
+    const sorted = [...exercisesByGrade(grade)].filter((e) => e.type !== "redaction").sort((a, b) => score(b) - score(a));
     // 5 exercices, au maximum 2 par matière
     const out: Exercise[] = [];
     const per: Record<string, number> = {};
@@ -52,7 +52,7 @@ export default function RevisionDuJourPage() {
     }
     return { picks: out, weakest: ranked[0] };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, today, user?.id]);
+  }, [ready, today, user?.id, grade]);
 
   const doneCount = Object.keys(results).length;
   const alreadyDone = progress.dailyDone.includes(today);
@@ -74,7 +74,7 @@ export default function RevisionDuJourPage() {
       <PageHeader
         icon={Sparkles}
         title="Révision du jour"
-        subtitle={new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) + " · 5 exercices choisis pour toi"}
+        subtitle={new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) + ` · ${grade} · 5 exercices choisis pour toi`}
       />
 
       <div className="card mb-5">

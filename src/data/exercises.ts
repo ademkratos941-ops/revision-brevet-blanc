@@ -1,11 +1,15 @@
-import type { Exercise, SubjectId } from "@/lib/types";
+import type { Exercise, Grade, SubjectId } from "@/lib/types";
+import { EXERCISES_3E_PLUS } from "./exercises-3e-plus";
+import { EXERCISES_6E } from "./levels/g6";
+import { EXERCISES_5E } from "./levels/g5";
+import { EXERCISES_4E } from "./levels/g4";
 
 /**
  * Banque d'exercices, classés par matière et par chapitre.
  * Types : QCM, texte à trous, vrai/faux, rédaction, calcul.
  * Chaque exercice comporte une correction détaillée, les erreurs fréquentes et un conseil.
  */
-export const EXERCISES: Exercise[] = [
+const EXERCISES_3E_BASE: Exercise[] = [
   /* ============================ FRANÇAIS ============================ */
   {
     id: "fr-gram-1",
@@ -680,16 +684,31 @@ export const EXERCISES: Exercise[] = [
   },
 ];
 
+/** Toute la banque d'exercices, tous niveaux confondus (niveau 3e par défaut). */
+export const EXERCISES: Exercise[] = [
+  ...EXERCISES_3E_BASE,
+  ...EXERCISES_3E_PLUS,
+  ...EXERCISES_6E,
+  ...EXERCISES_5E,
+  ...EXERCISES_4E,
+].map((e) => ({ ...e, grade: e.grade ?? "3e" }));
+
+export const gradeOf = (e: Exercise): Grade => e.grade ?? "3e";
+
+export function exercisesByGrade(grade: Grade): Exercise[] {
+  return EXERCISES.filter((e) => gradeOf(e) === grade);
+}
+
 /** Accès rapide par identifiant. */
 export const EXERCISE_MAP: Record<string, Exercise> = Object.fromEntries(EXERCISES.map((e) => [e.id, e]));
 
-export function exercisesBySubject(subject: SubjectId): Exercise[] {
-  return EXERCISES.filter((e) => e.subject === subject);
+export function exercisesBySubject(subject: SubjectId, grade: Grade = "3e"): Exercise[] {
+  return EXERCISES.filter((e) => e.subject === subject && gradeOf(e) === grade);
 }
 
 /** Chapitres d'une matière, dans l'ordre d'apparition. */
-export function chaptersOf(subject: SubjectId): string[] {
-  return [...new Set(exercisesBySubject(subject).map((e) => e.chapter))];
+export function chaptersOf(subject: SubjectId, grade: Grade = "3e"): string[] {
+  return [...new Set(exercisesBySubject(subject, grade).map((e) => e.chapter))];
 }
 
 export const TYPE_LABELS: Record<Exercise["type"], string> = {

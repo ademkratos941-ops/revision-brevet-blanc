@@ -1,4 +1,6 @@
-import type { MindNode, SubjectId } from "@/lib/types";
+import type { Grade, MindNode, SubjectId } from "@/lib/types";
+import { getFiche, mindMapFromFiche } from "./fiches";
+import { SUBJECT_MAP } from "./subjects";
 
 /**
  * Cartes mentales : une arborescence par matière.
@@ -74,3 +76,9 @@ export const MINDMAPS: Record<SubjectId, MindNode> = {
     ],
   },
 };
+
+/** Carte mentale d'une matière pour un niveau (3e : cartes dédiées ; autres : construites depuis la fiche). */
+export function getMindMap(subject: SubjectId, grade: Grade): MindNode {
+  if (grade === "3e") return MINDMAPS[subject];
+  return mindMapFromFiche(getFiche(subject, grade), `${SUBJECT_MAP[subject].short} ${grade}`);
+}

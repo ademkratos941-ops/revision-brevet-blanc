@@ -12,6 +12,10 @@ export type SubjectId =
   | "physique-chimie"
   | "technologie";
 
+/** Niveaux de classe du collège. */
+export type Grade = "6e" | "5e" | "4e" | "3e";
+export const GRADES: Grade[] = ["6e", "5e", "4e", "3e"];
+
 export interface Subject {
   id: SubjectId;
   name: string;
@@ -47,6 +51,8 @@ export interface KeyItem {
 
 export interface Fiche {
   subject: SubjectId;
+  /** Niveau de la fiche (3e par défaut). */
+  grade?: Grade;
   intro: string;
   cours: FicheSection[];
   definitions: Definition[];
@@ -77,6 +83,8 @@ interface BaseExercise {
   subject: SubjectId;
   chapter: string;
   type: ExerciseType;
+  /** Niveau de classe (3e par défaut). */
+  grade?: Grade;
   /** Énoncé de l'exercice. */
   prompt: string;
   /** Barème sur lequel l'exercice est noté. */
@@ -141,6 +149,8 @@ export interface ExerciseResult {
   max: number;
   /** Détail par sous-question (trous, vrai/faux…). */
   details?: boolean[];
+  /** Correction rédigée par le professeur IA (rédactions). */
+  teacher?: TeacherFeedback;
   /** Réponse brute de l'élève (pour l'historique et l'assistant IA). */
   given: string;
 }
@@ -149,7 +159,7 @@ export interface ExerciseResult {
 /* Évaluations                                                         */
 /* ------------------------------------------------------------------ */
 
-export type EvaluationKind = "brevet-blanc" | "mini-test" | "genere";
+export type EvaluationKind = "brevet-blanc" | "mini-test" | "genere" | "bilan";
 
 export interface Evaluation {
   id: string;
@@ -160,6 +170,7 @@ export interface Evaluation {
   durationMin: number;
   exerciseIds: string[];
   subject?: SubjectId;
+  grade?: Grade;
 }
 
 export type Level = "Insuffisant" | "Fragile" | "Satisfaisant" | "Très bonne maîtrise";
@@ -205,4 +216,17 @@ export interface UserProfile {
   college?: string;
   avatar: string;
   createdAt: string;
+}
+
+/** Correction « comme un vrai professeur » renvoyée par l'IA pour une rédaction. */
+export interface TeacherFeedback {
+  note: number;
+  sur: number;
+  appreciation: string;
+  pointsForts: string[];
+  aAmeliorer: string[];
+  orthographe: string[];
+  conseil: string;
+  /** "ia" si un vrai modèle a corrigé, "auto" sinon. */
+  source: "ia" | "auto";
 }

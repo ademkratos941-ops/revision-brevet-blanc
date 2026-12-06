@@ -12,19 +12,25 @@ import { DEFAULT_GENERATOR_SUBJECTS, generateSubject } from "@/data/evaluations"
 import { EXERCISE_MAP, TYPE_LABELS } from "@/data/exercises";
 import { SUBJECTS, SUBJECT_MAP } from "@/data/subjects";
 import { PageHeader, SubjectChip } from "@/components/ui";
+import { GradePicker } from "@/components/GradePicker";
+import { useApp } from "@/lib/store";
+import { AiQuestions } from "@/components/AiQuestions";
 
 export default function GenerateurPage() {
   const [subjects, setSubjects] = useState<SubjectId[]>(DEFAULT_GENERATOR_SUBJECTS);
   const [perSubject, setPerSubject] = useState(3);
   const [includeRedaction, setIncludeRedaction] = useState(true);
   const [subject, setSubject] = useState<Evaluation | null>(null);
+  const { grade } = useApp();
 
   const toggle = (id: SubjectId) => setSubjects((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
-  const generate = () => setSubject(generateSubject({ subjects, perSubject, includeRedaction }));
+  const generate = () => setSubject(generateSubject({ subjects, perSubject, includeRedaction, grade }));
 
   return (
     <div className="mx-auto max-w-3xl">
-      <PageHeader icon={Wand2} title="Générateur de sujets" subtitle="Compose un sujet de brevet blanc aléatoire, différent à chaque fois." />
+      <PageHeader icon={Wand2} title="Générateur de sujets" subtitle={`Compose un sujet aléatoire de ${grade}, différent à chaque fois.`}>
+        <GradePicker />
+      </PageHeader>
 
       <div className="card space-y-5">
         <div>
@@ -96,6 +102,7 @@ export default function GenerateurPage() {
           </div>
         </div>
       )}
+      <AiQuestions />
     </div>
   );
 }

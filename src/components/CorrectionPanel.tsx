@@ -9,6 +9,7 @@ import type { Exercise, ExerciseResult } from "@/lib/types";
 import { percent } from "@/lib/scoring";
 import { LevelBadge } from "./ui";
 import { AiAssistant } from "./AiAssistant";
+import { TeacherPanel } from "./TeacherPanel";
 
 export function CorrectionPanel({ ex, result }: { ex: Exercise; result: ExerciseResult }) {
   const pct = percent(result.earned, result.max);
@@ -17,7 +18,7 @@ export function CorrectionPanel({ ex, result }: { ex: Exercise; result: Exercise
   return (
     <div className="mt-4 space-y-3 animate-fade-up">
       <div
-        className={`flex flex-wrap items-center gap-3 rounded-xl p-3 ${
+        className={`${perfect ? "animate-pop" : "animate-shake"} flex flex-wrap items-center gap-3 rounded-xl p-3 ${
           perfect ? "bg-green-50 dark:bg-green-500/10" : pct >= 50 ? "bg-amber-50 dark:bg-amber-500/10" : "bg-red-50 dark:bg-red-500/10"
         }`}
       >
@@ -33,6 +34,8 @@ export function CorrectionPanel({ ex, result }: { ex: Exercise; result: Exercise
         </span>
       </div>
 
+      {result.teacher && <TeacherPanel t={result.teacher} />}
+
       <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
         <h4 className="flex items-center gap-2 font-bold text-brand-700 dark:text-brand-100">
           <BookOpenCheck size={18} /> Correction détaillée
@@ -42,9 +45,6 @@ export function CorrectionPanel({ ex, result }: { ex: Exercise; result: Exercise
           <div className="mt-3 rounded-lg bg-brand-50 p-3 text-[15px] leading-relaxed dark:bg-brand-900/30">
             <p className="mb-1 text-sm font-bold text-brand-700 dark:text-brand-100">Exemple de réponse attendue</p>
             {ex.modelAnswer}
-            <p className="mt-2 text-xs text-slate-500">
-              La note de rédaction est indicative (longueur + notions attendues). Compare ta copie au modèle pour t&apos;auto-évaluer.
-            </p>
           </div>
         )}
       </div>
@@ -65,7 +65,7 @@ export function CorrectionPanel({ ex, result }: { ex: Exercise; result: Exercise
         <p className="mt-1">{ex.tip}</p>
       </div>
 
-      <AiAssistant ex={ex} result={result} />
+      {!ex.id.startsWith("ia-") && <AiAssistant ex={ex} result={result} />}
     </div>
   );
 }

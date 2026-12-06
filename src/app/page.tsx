@@ -1,21 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import {
-  ArrowRight,
-  BookOpen,
-  Brain,
-  Calculator,
-  ClipboardCheck,
-  Flame,
-  PencilLine,
-  Sparkles,
-  Star,
-  Target,
-  Wand2,
-} from "lucide-react";
+import { ArrowRight, BookOpen, Bot, Brain, Calculator, ClipboardCheck, Flame, Layers, PencilLine, Sparkles, Star, Target, Wand2 } from "lucide-react";
 import { SUBJECTS } from "@/data/subjects";
-import { EXERCISES } from "@/data/exercises";
+import { exercisesByGrade } from "@/data/exercises";
+import { GradePicker } from "@/components/GradePicker";
+import { RankBadge } from "@/components/ui";
+import { rankFor } from "@/lib/ranks";
 import { useApp } from "@/lib/store";
 import { streak } from "@/lib/badges";
 import { ProgressBar, SubjectCard } from "@/components/ui";
@@ -27,12 +18,16 @@ const FEATURES = [
   { href: "/exercices", title: "Exercices corrigés", text: "QCM, textes à trous, vrai/faux, rédaction, calcul.", icon: PencilLine, color: "#16a34a" },
   { href: "/evaluations", title: "Évaluations notées", text: "Brevets blancs complets et mini-tests chronométrés.", icon: ClipboardCheck, color: "#f97316" },
   { href: "/calculateur", title: "Calculateur DNB", text: "Estime ta note finale et ta mention.", icon: Calculator, color: "#0891b2" },
-  { href: "/generateur", title: "Générateur de sujets", text: "Un nouveau sujet de brevet à chaque clic.", icon: Wand2, color: "#db2777" },
+  { href: "/generateur", title: "Générateur de sujets", text: "Un nouveau sujet à chaque clic, et des questions inventées par l'IA.", icon: Wand2, color: "#db2777" },
+  { href: "/assistant", title: "Prof IA", text: "Pose tes questions : il t'explique tes cours simplement.", icon: Bot, color: "#6d28d9" },
+  { href: "/flashcards", title: "Cartes flash", text: "Retourne et glisse les cartes pour mémoriser définitions et dates.", icon: Layers, color: "#ea580c" },
 ];
 
 export default function HomePage() {
-  const { user, progress } = useApp();
-  const done = progress.doneExercises.length;
+  const { user, progress, grade } = useApp();
+  const EXERCISES = exercisesByGrade(grade);
+  const done = EXERCISES.filter((e) => progress.doneExercises.includes(e.id)).length;
+  const { next, progress: rankProgress } = rankFor(progress.xp);
   const pct = Math.round((done / EXERCISES.length) * 100);
   const s = streak(progress.activeDays);
 
@@ -44,7 +39,7 @@ export default function HomePage() {
         <div className="absolute -bottom-20 right-24 h-48 w-48 rounded-full bg-white/10 blur-2xl" />
         <div className="relative grid gap-8 lg:grid-cols-[1.4fr_1fr] lg:items-center">
           <div>
-            <p className="chip bg-white/15 text-white">🎓 Spécial 3e · Brevet blanc</p>
+            <p className="chip bg-white/15 text-white">🎓 De la 6e au brevet · Tu es en {grade}</p>
             <h1 className="mt-3 text-3xl font-extrabold leading-tight sm:text-5xl">
               {user ? `Salut ${user.displayName} !` : "Révise malin,"}{" "}
               <span className="text-accent-400">{user ? "Prêt à progresser ?" : "réussis ton brevet."}</span>
@@ -64,7 +59,10 @@ export default function HomePage() {
           </div>
 
           <div className="rounded-2xl bg-white/10 p-5 backdrop-blur">
-            <p className="text-sm font-semibold text-brand-100">Ta progression</p>
+            <div className="flex items-center justify-between">
+              <p className="text-sm font-semibold text-brand-100">Ta progression en {grade}</p>
+              <RankBadge xp={progress.xp} />
+            </div>
             <p className="mt-1 text-4xl font-extrabold">{pct}%</p>
             <ProgressBar value={pct} color="#fb923c" className="mt-2 !bg-white/20" />
             <p className="mt-2 text-sm text-brand-100">
@@ -79,7 +77,7 @@ export default function HomePage() {
               <div className="rounded-xl bg-white/10 p-3">
                 <Star className="text-accent-400" size={18} />
                 <p className="mt-1 text-xl font-bold">{progress.xp}</p>
-                <p className="text-brand-100">Points XP</p>
+                <p className="text-brand-100">{next ? `${Math.round(rankProgress * 100)} % vers ${next.name}` : "Champion !"}</p>
               </div>
             </div>
             {!user && (
@@ -89,6 +87,14 @@ export default function HomePage() {
             )}
           </div>
         </div>
+      </section>
+
+      <section className="card flex flex-wrap items-center gap-4 animate-fade-up">
+        <div className="flex-1">
+          <h2 className="font-extrabold">Choisis ta classe</h2>
+          <p className="text-sm text-slate-600 dark:text-slate-400">Fiches, exercices et évaluations s&apos;adaptent à ton niveau.</p>
+        </div>
+        <GradePicker />
       </section>
 
       <InstallBanner />

@@ -6,24 +6,29 @@ import { ArrowLeft, BookOpen, ClipboardCheck } from "lucide-react";
 import type { ExerciseType, SubjectId } from "@/lib/types";
 import { SUBJECT_MAP } from "@/data/subjects";
 import { TYPE_LABELS, chaptersOf, exercisesBySubject } from "@/data/exercises";
-import { slug } from "@/data/evaluations";
+import { miniTestId } from "@/data/evaluations";
+import { useApp } from "@/lib/store";
+import { GradePicker } from "./GradePicker";
 import { ExerciseCard } from "./ExerciseCard";
 
 /** Liste des exercices d'une matière, filtrable par chapitre et par type. */
 export function ExerciseList({ subjectId }: { subjectId: SubjectId }) {
   const subject = SUBJECT_MAP[subjectId];
-  const chapters = chaptersOf(subjectId);
-  const [chapter, setChapter] = useState<string>("all");
+  const { grade } = useApp();
+  const chapters = chaptersOf(subjectId, grade);
+  const [chapterState, setChapter] = useState<string>("all");
+  // Si on change de niveau, le chapitre choisi peut ne plus exister : on revient à « tous ».
+  const chapter = chapterState === "all" || chapters.includes(chapterState) ? chapterState : "all";
   const [type, setType] = useState<ExerciseType | "all">("all");
 
   const list = useMemo(
     () =>
-      exercisesBySubject(subjectId).filter(
+      exercisesBySubject(subjectId, grade).filter(
         (e) => (chapter === "all" || e.chapter === chapter) && (type === "all" || e.type === type),
       ),
-    [subjectId, chapter, type],
+    [subjectId, chapter, type, grade],
   );
-  const types = [...new Set(exercisesBySubject(subjectId).map((e) => e.type))];
+  const types = [...new Set(exercisesBySubject(subjectId, grade).map((e) => e.type))];
 
   return (
     <div className="space-y-5">
@@ -35,14 +40,17 @@ export function ExerciseList({ subjectId }: { subjectId: SubjectId }) {
           {subject.emoji}
         </span>
         <div className="flex-1">
-          <h1 className="text-2xl font-extrabold">Exercices de {subject.name}</h1>
+          <h1 className="text-2xl font-extrabold">
+            Exercices de {subject.name} · {grade}
+          </h1>
           <p className="text-slate-600 dark:text-slate-400">{list.length} exercice(s)</p>
         </div>
+        <GradePicker />
         <Link href={`/fiches/${subjectId}`} className="btn-ghost">
           <BookOpen size={16} /> Fiche
         </Link>
         {chapter !== "all" && (
-          <Link href={`/evaluations/mini-${subjectId}-${slug(chapter)}`} className="btn-accent">
+          <Link href={`/evaluations/${miniTestId(grade, subjectId, chapter)}`} className="btn-accent">
             <ClipboardCheck size={16} /> Mini-test noté
           </Link>
         )}

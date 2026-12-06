@@ -6,7 +6,7 @@
  */
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, ChevronDown, Clock, Flag, Play, RotateCcw, Share2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronDown, Clock, Flag, Loader2, Play, RotateCcw, Share2 } from "lucide-react";
 import type { Evaluation, ExerciseResult, SubjectId } from "@/lib/types";
 import { EXERCISE_MAP, TYPE_LABELS } from "@/data/exercises";
 import { SUBJECT_MAP } from "@/data/subjects";
@@ -17,6 +17,8 @@ import { ExerciseInput } from "./ExerciseInput";
 import { CorrectionPanel } from "./CorrectionPanel";
 import { LevelBadge, ProgressBar, SubjectChip } from "./ui";
 import { Timer } from "./Timer";
+import { fetchTeacher } from "@/lib/teacher-client";
+import { celebrate, feedback } from "@/lib/fx";
 
 type Phase = "intro" | "running" | "done";
 
@@ -42,8 +44,29 @@ export function ExamRunner({ evaluation }: { evaluation: Evaluation }) {
     window.scrollTo({ top: 0 });
   };
 
-  const finish = () => {
-    const rs = exercises.map((ex, i) => grade(ex, answers[i]));
+  const [correcting, setCorrecting] = useState(false);
+
+  const finish = async () => {
+    if (correcting) return;
+    let rs = exercises.map((ex, i) => grade(ex, answers[i]));
+    // Les rédactions sont corrigées par le « professeur » (IA si disponible), en parallèle.
+    const redacIdx = exercises.map((ex, i) => (ex.type === "redaction" && isAnswered(answers[i]) ? i : -1)).filter((i) => i >= 0);
+    if (redacIdx.length) {
+      setCorrecting(true);
+      const fbs = await Promise.all(
+        redacIdx.map((i) => {
+          const ex = exercises[i];
+          const a = answers[i];
+          return ex.type === "redaction" && a.type === "redaction" ? fetchTeacher(ex, a.value) : null;
+        }),
+      );
+      rs = rs.map((r, i) => {
+        const k = redacIdx.indexOf(i);
+        const t = k >= 0 ? fbs[k] : null;
+        return t ? { ...r, earned: t.note, teacher: t } : r;
+      });
+      setCorrecting(false);
+    }
     const earned = rs.reduce((s, r) => s + r.earned, 0);
     setResults(rs);
     setPhase("done");
@@ -60,6 +83,9 @@ export function ExamRunner({ evaluation }: { evaluation: Evaluation }) {
       rs.filter((r) => r.earned >= r.max).map((r) => r.exerciseId),
     );
     window.scrollTo({ top: 0, behavior: "smooth" });
+    const p = maxPoints ? earned / maxPoints : 0;
+    if (p >= 0.8) setTimeout(() => celebrate(p >= 0.95), 300);
+    else feedback(p >= 0.5);
   };
 
   // Confirmation avant de quitter la page pendant l'épreuve
@@ -167,7 +193,7 @@ export function ExamRunner({ evaluation }: { evaluation: Evaluation }) {
               {ex.chapter} · {ex.points} pt{ex.points > 1 ? "s" : ""}
             </span>
           </div>
-          <p className="mb-4 text-[17px] font-semibold leading-relaxed">{ex.prompt}</p>
+          <p className="mb-4 whitespace-pre-line text-[17px] font-semibold leading-relaxed">{ex.prompt}</p>
           <ExerciseInput
             ex={ex}
             answer={answers[current]}
@@ -191,7 +217,15 @@ export function ExamRunner({ evaluation }: { evaluation: Evaluation }) {
                 finish();
               }}
             >
-              <Flag size={16} /> Rendre ma copie
+              {correcting ? (
+                <>
+                  <Loader2 size={16} className="animate-spin" /> Correction en cours…
+                </>
+              ) : (
+                <>
+                  <Flag size={16} /> Rendre ma copie
+                </>
+              )}
             </button>
           )}
         </div>

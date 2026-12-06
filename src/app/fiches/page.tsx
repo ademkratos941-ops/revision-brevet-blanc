@@ -4,16 +4,19 @@ import { BookOpen, CheckCircle2 } from "lucide-react";
 import { SUBJECTS } from "@/data/subjects";
 import { PageHeader, SubjectCard } from "@/components/ui";
 import { useApp } from "@/lib/store";
+import { GradePicker } from "@/components/GradePicker";
 
 export default function FichesPage() {
-  const { progress } = useApp();
+  const { progress, grade } = useApp();
   return (
     <>
       <PageHeader
         icon={BookOpen}
         title="Fiches de révision"
-        subtitle="Cours synthétique, définitions, repères et méthodes pour chaque matière."
-      />
+        subtitle={`Programme de ${grade} : cours synthétique, définitions, repères et méthodes pour chaque matière.`}
+      >
+        <GradePicker />
+      </PageHeader>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {SUBJECTS.map((s) => (
           <SubjectCard

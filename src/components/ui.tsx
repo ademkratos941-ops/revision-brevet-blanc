@@ -7,6 +7,7 @@ import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
 import { levelFor } from "@/lib/scoring";
 import type { Subject } from "@/lib/types";
+import { RANKS, rankFor } from "@/lib/ranks";
 
 export function PageHeader({
   title,
@@ -109,6 +110,56 @@ export function EmptyState({ title, text, action }: { title: string; text: strin
       <h3 className="mt-2 font-bold">{title}</h3>
       <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{text}</p>
       {action && <div className="mt-4">{action}</div>}
+    </div>
+  );
+}
+
+/** Badge de rang (Bronze → Champion). */
+export function RankBadge({ xp, size = "sm" }: { xp: number; size?: "sm" | "lg" }) {
+  const { rank } = rankFor(xp);
+  return (
+    <span
+      className={`inline-flex items-center gap-1 rounded-full font-extrabold text-white shadow-sm ${size === "lg" ? "px-4 py-1.5 text-base" : "px-2.5 py-0.5 text-xs"}`}
+      style={{ background: rank.gradient, textShadow: "0 1px 2px rgba(0,0,0,.35)" }}
+    >
+      {rank.emoji} {rank.name}
+    </span>
+  );
+}
+
+/** Carte de progression du rang avec la liste des 10 rangs. */
+export function RankCard({ xp, showAll = true }: { xp: number; showAll?: boolean }) {
+  const { rank, index, next, progress, toNext } = rankFor(xp);
+  return (
+    <div className="card overflow-hidden">
+      <div className="flex flex-wrap items-center gap-4">
+        <span className="grid h-16 w-16 place-items-center rounded-2xl text-4xl shadow-md animate-pop" style={{ background: rank.gradient }}>
+          {rank.emoji}
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-sm text-slate-500">Ton rang</p>
+          <p className="text-2xl font-extrabold">{rank.name}</p>
+          <p className="text-sm text-slate-500">
+            {xp} XP {next ? `· encore ${toNext} XP pour ${next.emoji} ${next.name}` : "· rang maximal atteint !"}
+          </p>
+        </div>
+      </div>
+      <ProgressBar value={progress * 100} className="mt-4" color={next ? next.gradient : rank.gradient} />
+      {showAll && (
+        <div className="mt-4 grid grid-cols-5 gap-2 sm:grid-cols-10">
+          {RANKS.map((r, i) => (
+            <div key={r.name} className={`text-center transition ${i <= index ? "" : "opacity-35 grayscale"}`} title={`${r.name} : ${r.min} XP`}>
+              <span
+                className={`mx-auto grid h-10 w-10 place-items-center rounded-xl text-xl ${i === index ? "ring-4 ring-accent-500/40 scale-110" : ""}`}
+                style={{ background: r.gradient }}
+              >
+                {r.emoji}
+              </span>
+              <p className="mt-1 truncate text-[10px] font-bold">{r.name}</p>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
